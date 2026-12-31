@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CSV Dialect Contrast</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="parser.js"></script>
+<script defer src="ui.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M7 8h7v16H7zM18 8h7v16h-7z" fill="white"/><path d="M6 13h9m2 6h9" stroke="#172337" stroke-width="2"/></svg>
+<h1>CSV Dialect Contrast</h1>
+<span class="local">Local only</span>
+<button id="help"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>Parsing guide</button>
+</div></header>
+<main class="wrap">
+<div class="tools">
+<label for="source">Source text</label>
+<button id="example"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Load example</button>
+<button id="clear">Clear</button>
+<button id="open"><svg viewBox="0 0 24 24"><path d="M2 19V5h8l2 3h9v3M2 19l3-8h18l-3 8z"/></svg>Open file</button>
+<input type="file" id="file" hidden>
+</div>
+<div class="editor"><div id="numbers" aria-hidden="true"></div>
+<textarea id="source" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-describedby="hint" placeholder="Paste a CSV sample here"></textarea></div>
+<div id="hint"><span>UTF-8 · 32 KiB max · 200 lines · 64 fields per record · 2,000 cells per table</span><span id="size"></span></div>
+<section id="evidence" role="status" aria-live="polite"></section>
+<div id="tables"></div>
+<p class="note">Each table numbers its own records. Width changes are measured against record 1. Raw ranges [start, end) count UTF-16 units from zero, excluding the end.</p>
+</main>
+<dialog aria-labelledby="guide"><form method="dialog"><button>Close</button></form>
+<h2 id="guide">Parsing guide</h2>
+<p>Choose two delimiters to compare the same text. A consistent width alone cannot tell you which interpretation was intended. All records are data.</p>
+<h3>Fields and records</h3>
+<p>Double quotes must enclose the whole field. Inside quotes, use "" for a literal quote. Delimiters and line breaks inside quotes are data. Spaces are preserved. A trailing delimiter adds an empty field. A blank line gives one empty field. A final line ending adds no extra record.</p>
+<h3>Source positions</h3>
+<p>Ranges use zero-based UTF-16 offsets. Record ranges exclude the terminating line break. The first difference marks the earliest separator used by only one table. Quoted records may span several lines.</p>
+<p>Files accept LF and CRLF and retain both until edited. An initial UTF-8 file BOM is removed. The editor uses LF for edits and pasted text. Bare CR in files or pasted text is rejected. Only tab, LF and paired CR are allowed among C0 controls. DEL is rejected.</p>
+<h3>Local limits</h3>
+<p>32,768 UTF-8 bytes, 200 physical lines including quoted lines, 64 fields per record and 2,000 cells per table. An invalid table is withheld in full. Nothing is sent or saved by this app.</p>
+</dialog>
+</body></html>
